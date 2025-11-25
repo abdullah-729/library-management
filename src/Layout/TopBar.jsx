@@ -1,4 +1,3 @@
-import React, { useEffect, useState } from "react";
 import { styled } from "@mui/material/styles";
 import MuiAppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
@@ -35,7 +34,6 @@ const AppBar = styled(MuiAppBar, {
 const TopBar = ({ open, toggleDrawer }) => {
   const navigate = useNavigate();
   const toggleCart = useCartStore((state) => state.toggleCart);
-  const [currentUserData, setCurrentUserData] = useState(null);
   const dashboardText = useDashboardStore((state) => state.dashboardText);
   const dashboardColor = useDashboardStore((state) => state.dashboardColor);
   const currentUserRoleFromStore = useDashboardStore(
@@ -44,18 +42,11 @@ const TopBar = ({ open, toggleDrawer }) => {
   const setCurrentRoleFromStore = useDashboardStore(
     (state) => state.setCurrentRole
   );
-
-  useEffect(() => {
-    const userData = localStorage.getItem("currentUserData");
-    if (userData) {
-      setCurrentUserData(JSON.parse(userData));
-    }
-  }, []);
+  const isLoggedIn = currentUserRoleFromStore !== ClientEnum.GUEST_TYPE;
 
   const handleLogout = () => {
     setCurrentRoleFromStore(ClientEnum.GUEST_TYPE);
     localStorage.removeItem("currentUserData");
-    setCurrentUserData(null);
     navigate("/");
   };
   return (
@@ -95,7 +86,7 @@ const TopBar = ({ open, toggleDrawer }) => {
         {currentUserRoleFromStore === ClientEnum.USER_TYPE && (
           <CartIconButton toggleCart={toggleCart}></CartIconButton>
         )}
-        {currentUserData !== null ? (
+        {isLoggedIn ? (
           <IconButton color="inherit" onClick={handleLogout}>
             <LogoutIcon />
           </IconButton>
