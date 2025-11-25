@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import BookDetailsModal from "../../components/Book/BookDetailsModal";
 import Book from "../../components/Book/Book";
 import { Container, Grid, Paper } from "@mui/material";
@@ -20,17 +20,11 @@ function HomePage() {
   const [searchByAuthor, setSearchByAuthor] = useState("");
   const [selectedGenre, setSelectedGenre] = useState(ClientEnum.ALL_GENRE);
   const [sortByRating, setSortByRating] = useState("");
-  const [currentUserRole, setCurrentUserRole] = useState("");
   const navigate = useNavigate();
   const addToCart = useCartStore((state) => state.addToCart);
   const bookNotify = () => toast("book is added to the cart");
   const setDashboardText = useDashboardStore((state) => state.setDashboardText);
-  const setDashboardColor = useDashboardStore(
-    (state) => state.setDashboardColor
-  );
-  const setCurrentRoleFromStore = useDashboardStore(
-    (state) => state.setCurrentRole
-  );
+  const currentUserRole = useDashboardStore((state) => state.currentRole);
 
   useEffect(() => {
     async function fetchData() {
@@ -47,20 +41,7 @@ function HomePage() {
 
   useEffect(() => {
     setDashboardText("All Books");
-
-    const currentUserData = JSON.parse(localStorage.getItem("currentUserData"));
-    setCurrentUserRole(currentUserData?.role);
-    if (currentUserRole) {
-      setCurrentRoleFromStore(currentUserRole);
-    }
-    if (currentUserRole == ClientEnum.ADMIN_TYPE) {
-      setDashboardColor("#0a335b");
-    } else if (currentUserRole == ClientEnum.USER_TYPE) {
-      setDashboardColor("#1976d2");
-    } else {
-      setDashboardColor("#1976d2");
-    }
-  }, [currentUserRole]);
+  }, [setDashboardText]);
 
   const handleOpenModal = (book) => {
     setSelectedBook(book);

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Container,
   Typography,
@@ -10,9 +10,13 @@ import {
 import DefaultService from "../../services/DefaultService";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import useDashboardStore from "../../store/useDashBoardStore";
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const setCurrentRoleFromStore = useDashboardStore(
+    (state) => state.setCurrentRole
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -34,7 +38,8 @@ const LoginPage = () => {
         role: response.data.role,
       };
       localStorage.setItem("currentUserData", JSON.stringify(currentUserData));
-      window.location.href = "/homePage";
+      setCurrentRoleFromStore(response.data.role);
+      navigate("/homePage", { replace: true });
     } else {
       Swal.fire({
         title: "Error",
